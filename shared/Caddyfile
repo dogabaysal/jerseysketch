@@ -1,0 +1,26 @@
+# other apps on this server add their sites here
+import /etc/caddy/sites/*.caddy
+
+(jersey) {
+	encode gzip
+	handle /api/* {
+		reverse_proxy formaniciz-api:8080
+	}
+	handle {
+		root * /srv/formaniciz
+		file_server
+	}
+}
+
+jerseysketch.com {
+	import jersey
+}
+
+www.jerseysketch.com {
+	redir https://jerseysketch.com{uri} permanent
+}
+
+# test access by IP until DNS works
+http://162.243.4.224 {
+	import jersey
+}

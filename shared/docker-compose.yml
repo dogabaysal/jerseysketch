@@ -1,0 +1,38 @@
+name: shared
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/formaniciz/web:/srv/formaniciz:ro
+      # one file per other app (Zoditella writes its own here)
+      - ./sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+    networks: [web]
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    # localhost only: reach it with an SSH tunnel (DBeaver)
+    ports: ["127.0.0.1:5432:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?set it in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+    networks: [data]
+
+volumes:
+  caddy_data:
+  db_data:
+
+networks:
+  web:
+    external: true
+  data:
+    external: true

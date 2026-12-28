@@ -1,0 +1,17 @@
+name: formaniciz
+services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Db: "Host=postgres;Database=formaniciz;Username=formaniciz;Password=${POSTGRES_PASSWORD:?set it in .env}"
+    networks:
+      web:
+        aliases: [formaniciz-api]
+      data:
+
+networks:
+  web:
+    external: true
+  data:
+    external: true
