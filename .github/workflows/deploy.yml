@@ -1,0 +1,40 @@
+name: Deploy to droplet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: root@162.243.4.224
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Copy files
+        run: |
+          ssh "$HOST" "mkdir -p /opt/formaniciz"
+          scp -r shared "$HOST:/opt/"
+          scp -r web api docker-compose.yml "$HOST:/opt/formaniciz/"
+
+      - name: Build and restart
+        run: ssh "$HOST" "bash /opt/shared/setup.sh"
+
+      - name: Check site is up
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://jerseysketch.com/
