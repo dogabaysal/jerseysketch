@@ -107,9 +107,11 @@
       const n = i + 1, current = step === 1 ? 3 : step + 2;   // step 1 = design, 2 = players, 3 = confirm
       return `<li class="${n < current ? 'done' : n === current ? 'now' : ''}">${n}. ${s}${n < current ? ' ✓' : ''}</li>`;
     }).join('');
+    const scrolled = $('.pats')?.scrollTop ?? 0;   // keep the pattern list where it was
     $('#panel').innerHTML = done
       ? `<div class="done-box">${t('ok')} <b>#${done.orderNo}</b><br>${t('total')}: <b>${money(done.total)}</b><br>${t('call')}</div>`
       : step === 1 ? designPanel() : step === 2 ? playersPanel() : confirmPanel();
+    if ($('.pats')) $('.pats').scrollTop = scrolled;
     $('#back').hidden = step === 1 || !!done;
     $('#back').textContent = t('back');
     $('#next').textContent = done ? t('newd') : step === 3 ? t('order') : t('next') + ' →';

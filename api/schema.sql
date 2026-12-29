@@ -71,56 +71,30 @@ INSERT INTO sports (code,name,jersey_price,shorts_price,socks_price,sort) VALUES
 ON CONFLICT DO NOTHING;
 INSERT INTO patterns (sport,part,code,name,sort) VALUES
   ('soccer','jersey','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
-  ('soccer','jersey','stripes','{"tr": "Çubuklu", "en": "Stripes", "de": "Streifen"}',1),
-  ('soccer','jersey','pinstripes','{"tr": "İnce Çizgili", "en": "Pinstripes", "de": "Nadelstreifen"}',2),
-  ('soccer','jersey','hoops','{"tr": "Enine Çizgili", "en": "Hoops", "de": "Querstreifen"}',3),
-  ('soccer','jersey','halves','{"tr": "Yarım", "en": "Halves", "de": "Halbiert"}',4),
-  ('soccer','jersey','sash','{"tr": "Çapraz Şerit", "en": "Sash", "de": "Schärpe"}',5),
-  ('soccer','jersey','chevron','{"tr": "V Şerit", "en": "Chevron", "de": "Winkel"}',6),
-  ('soccer','jersey','band','{"tr": "Göğüs Bandı", "en": "Chest band", "de": "Brustring"}',7),
-  ('soccer','jersey','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',8),
-  ('soccer','jersey','sleeves','{"tr": "Kol Rengi", "en": "Contrast sleeves", "de": "Kontrastärmel"}',9),
-  ('soccer','jersey','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',10),
-  ('soccer','jersey','checker','{"tr": "Damalı", "en": "Checkered", "de": "Kariert"}',11),
   ('soccer','shorts','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
   ('soccer','shorts','stripe','{"tr": "Yan Şerit", "en": "Side stripe", "de": "Seitenstreifen"}',1),
   ('soccer','shorts','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',2),
   ('soccer','shorts','hem','{"tr": "Paça Bandı", "en": "Hem band", "de": "Beinbund"}',3),
   ('soccer','shorts','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',4),
   ('volleyball','jersey','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
-  ('volleyball','jersey','stripes','{"tr": "Çubuklu", "en": "Stripes", "de": "Streifen"}',1),
-  ('volleyball','jersey','pinstripes','{"tr": "İnce Çizgili", "en": "Pinstripes", "de": "Nadelstreifen"}',2),
-  ('volleyball','jersey','hoops','{"tr": "Enine Çizgili", "en": "Hoops", "de": "Querstreifen"}',3),
-  ('volleyball','jersey','halves','{"tr": "Yarım", "en": "Halves", "de": "Halbiert"}',4),
-  ('volleyball','jersey','sash','{"tr": "Çapraz Şerit", "en": "Sash", "de": "Schärpe"}',5),
-  ('volleyball','jersey','chevron','{"tr": "V Şerit", "en": "Chevron", "de": "Winkel"}',6),
-  ('volleyball','jersey','band','{"tr": "Göğüs Bandı", "en": "Chest band", "de": "Brustring"}',7),
-  ('volleyball','jersey','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',8),
-  ('volleyball','jersey','sleeves','{"tr": "Kol Rengi", "en": "Contrast sleeves", "de": "Kontrastärmel"}',9),
-  ('volleyball','jersey','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',10),
-  ('volleyball','jersey','checker','{"tr": "Damalı", "en": "Checkered", "de": "Kariert"}',11),
   ('volleyball','shorts','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
   ('volleyball','shorts','stripe','{"tr": "Yan Şerit", "en": "Side stripe", "de": "Seitenstreifen"}',1),
   ('volleyball','shorts','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',2),
   ('volleyball','shorts','hem','{"tr": "Paça Bandı", "en": "Hem band", "de": "Beinbund"}',3),
   ('volleyball','shorts','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',4),
   ('basketball','jersey','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
-  ('basketball','jersey','stripes','{"tr": "Çubuklu", "en": "Stripes", "de": "Streifen"}',1),
-  ('basketball','jersey','pinstripes','{"tr": "İnce Çizgili", "en": "Pinstripes", "de": "Nadelstreifen"}',2),
-  ('basketball','jersey','hoops','{"tr": "Enine Çizgili", "en": "Hoops", "de": "Querstreifen"}',3),
-  ('basketball','jersey','halves','{"tr": "Yarım", "en": "Halves", "de": "Halbiert"}',4),
-  ('basketball','jersey','sash','{"tr": "Çapraz Şerit", "en": "Sash", "de": "Schärpe"}',5),
-  ('basketball','jersey','chevron','{"tr": "V Şerit", "en": "Chevron", "de": "Winkel"}',6),
-  ('basketball','jersey','band','{"tr": "Göğüs Bandı", "en": "Chest band", "de": "Brustring"}',7),
-  ('basketball','jersey','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',8),
-  ('basketball','jersey','sleeves','{"tr": "Kol Rengi", "en": "Contrast sleeves", "de": "Kontrastärmel"}',9),
-  ('basketball','jersey','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',10),
-  ('basketball','jersey','checker','{"tr": "Damalı", "en": "Checkered", "de": "Kariert"}',11),
   ('basketball','shorts','solid','{"tr": "Düz", "en": "Solid", "de": "Uni"}',0),
   ('basketball','shorts','stripe','{"tr": "Yan Şerit", "en": "Side stripe", "de": "Seitenstreifen"}',1),
   ('basketball','shorts','sides','{"tr": "Yan Panel", "en": "Side panels", "de": "Seiteneinsatz"}',2),
   ('basketball','shorts','hem','{"tr": "Paça Bandı", "en": "Hem band", "de": "Beinbund"}',3),
   ('basketball','shorts','fade','{"tr": "Geçişli", "en": "Fade", "de": "Verlauf"}',4)
+ON CONFLICT DO NOTHING;
+-- Jersey patterns are the artwork from the previous designer (web/img/patterns). No. 21 was an empty file there.
+DELETE FROM patterns WHERE part = 'jersey' AND code <> 'solid' AND code !~ '^d[0-9]+$';
+INSERT INTO patterns (sport,part,code,name,sort)
+SELECT s.code, 'jersey', 'd' || n, jsonb_build_object('tr', 'Desen ' || n, 'en', 'Design ' || n, 'de', 'Design ' || n), n
+FROM sports s, generate_series(1,50) n
+WHERE s.code IN ('soccer','volleyball','basketball') AND n <> 21
 ON CONFLICT DO NOTHING;
 INSERT INTO collars (sport,code,name,sort) VALUES
   ('soccer','v','{"tr": "V Yaka", "en": "V-neck", "de": "V-Ausschnitt"}',0),

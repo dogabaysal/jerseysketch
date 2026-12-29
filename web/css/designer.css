@@ -1,7 +1,7 @@
 /* live designer: additions on top of the design page styles */
 .sports button:disabled{opacity:.4;cursor:default}
 #panel{display:flex;flex-direction:column;gap:7px}
-.body.pats{padding-top:4px}.pats button{background:#1c2a3a;border-color:#384c60}.pats button.on{border-color:#35e0c0}.pats svg{display:block;width:100%}
+.body.pats{padding-top:4px;max-height:360px;overflow-y:auto}.pats button{background:#1c2a3a;border-color:#384c60}.pats button.on{border-color:#35e0c0}.pats svg{display:block;width:100%}
 .swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
 .swatches button{aspect-ratio:1;padding:0;border:1px solid #8aa0b4;border-radius:5px}
 .swatches button.on{outline:2px solid #35e0c0;outline-offset:2px}

@@ -12,34 +12,23 @@ const Kit = (() => {
   const r = (x,y,w,h,c,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${extra}/>`;
   const p = (d,c,extra='') => `<path d="${d}" fill="${c}" ${extra}/>`;
 
-  function pattern(code, c, id, sport) {
-    const bars = (from, step, w, vertical) => Array.from({length: 24}, (_, i) =>
-      vertical ? r(from + i * step, 70, w, 260, c) : r(30, from + i * step, 240, w, c)).join('');
-    switch (code) {
-      case 'stripes': return bars(52, 36, 18, true);
-      case 'pinstripes': return bars(48, 12, 2.5, true);
-      case 'hoops': return bars(112, 40, 20, false);
-      case 'halves': return r(150, 70, 130, 260, c);
-      case 'sash': return p('M196 80L236 100L104 310L64 300Z', c);
-      case 'chevron': return p('M60 140L150 205L240 140L240 172L150 237L60 172Z', c);
-      case 'band': return r(30, 165, 240, 46, c);
-      case 'sides': return p('M80 150H112L104 310H80Z', c) + p('M220 150H188L196 310H220Z', c);
-      case 'sleeves': return sport === 'basketball'
-        ? p('M110 90L124 90Q122 165 88 196L80 176Q112 154 110 94Z', c) + p('M190 90L176 90Q178 165 212 196L220 176Q188 154 190 94Z', c)
-        : p('M122 90L94 100L40 180L76 200L96 160Z', c) + p('M178 90L206 100L260 180L224 200L204 160Z', c);
-      case 'fade': return r(30, 70, 240, 260, `url(#f${id})`);
-      case 'checker': return `<rect x="30" y="70" width="240" height="260" fill="url(#k${id})"/>`;
-      default: return '';
-    }
+  // Pattern artwork: one alpha mask per side, drawn for a whole short-sleeve jersey (web/img/patterns).
+  // TORSO = [left, width] of the body inside that artwork, used to fit sleeveless jerseys.
+  const TORSO = {f: [.127, .753], b: [.11, .76]};
+  function artwork(code, color, id, sport, side, x, y, w, h) {
+    if (!/^d\d+$/.test(code)) return '';
+    if (sport === 'basketball') { const [left, part] = TORSO[side], full = w / part; x -= left * full; w = full; }
+    return `<mask id="a${id}${code}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">
+      <image href="img/patterns/${code}${side}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></mask>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" mask="url(#a${id}${code})"/>`;
   }
-  const defs = (id, c) => `<linearGradient id="f${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient>
-    <pattern id="k${id}" width="40" height="40" patternUnits="userSpaceOnUse">${r(0,0,20,20,c)}${r(20,20,20,20,c)}</pattern>`;
+  const defs = (id, c) => `<linearGradient id="f${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
 
   function text(s, x, y, size, color, max) {
     if (!s) return '';
     const fit = s.length * size * .62 > max ? `textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '';
     const light = parseInt(color.slice(1, 3), 16) + parseInt(color.slice(3, 5), 16) > 300;
-    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${color}" stroke="${light ? '#0006' : '#fff8'}" stroke-width="${size / 18}" paint-order="stroke" ${fit}>${esc(s)}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${color}" stroke="${light ? '#000a' : '#fff'}" stroke-width="${size / 10}" paint-order="stroke" ${fit}>${esc(s)}</text>`;
   }
 
   const WHITE = '#feffff';
@@ -49,27 +38,17 @@ const Kit = (() => {
   // neck: left x, right x, y, dip. print: centre x, then y of each printed line.
   const FIT = {
     soccer: {
-      front: {torso: [357, 212, 546, 196], legs: [256, 237, 458, 473, 545, 684], neck: [318, 403, 214, 34], print: {cx: 358, sponsor: 350, num: [424, 650, 40]}},
-      back:  {torso: [1082, 196, 552, 200], legs: [977, 958, 1180, 1199, 550, 686], neck: [1047, 1118, 201, 9], print: {cx: 1082, name: 290, num: [1082, 425, 125], sponsor: 478}}},
+      front: {shirt: [217, 210, 287, 337], torso: [357, 212, 546, 196], legs: [256, 237, 458, 473, 545, 684], neck: [318, 403, 214, 34], print: {cx: 358, sponsor: 350, num: [424, 650, 40]}},
+      back:  {shirt: [932, 196, 297, 356], torso: [1082, 196, 552, 200], legs: [977, 958, 1180, 1199, 550, 686], neck: [1047, 1118, 201, 9], print: {cx: 1082, name: 290, num: [1082, 425, 125], sponsor: 478}}},
     volleyball: {
-      front: {torso: [380, 204, 537, 192], legs: [280, 264, 476, 494, 538, 676], neck: [346, 420, 208, 30], print: {cx: 381, sponsor: 338, num: [381, 440, 78]}},
-      back:  {torso: [1071, 193, 543, 190], legs: [973, 955, 1170, 1188, 542, 676], neck: [1036, 1107, 196, 9], print: {cx: 1071, name: 282, num: [1071, 415, 122], sponsor: 468}}},
+      front: {shirt: [240, 208, 281, 330], torso: [380, 204, 537, 192], legs: [280, 264, 476, 494, 538, 676], neck: [346, 420, 208, 30], print: {cx: 381, sponsor: 338, num: [381, 440, 78]}},
+      back:  {shirt: [925, 194, 288, 350], torso: [1071, 193, 543, 190], legs: [973, 955, 1170, 1188, 542, 676], neck: [1036, 1107, 196, 9], print: {cx: 1071, name: 282, num: [1071, 415, 122], sponsor: 468}}},
     basketball: {
-      front: {torso: [381, 200, 462, 176], legs: [293, 262, 465, 493, 455, 682], print: {cx: 382, sponsor: 292, num: [382, 396, 86]}},
-      back:  {torso: [1081, 195, 448, 178], legs: [999, 968, 1166, 1197, 446, 683], print: {cx: 1081, name: 264, num: [1081, 372, 104], sponsor: 414}}}
+      front: {shirt: [291, 201, 178, 262], torso: [381, 200, 462, 176], legs: [293, 262, 465, 493, 455, 682], print: {cx: 382, sponsor: 292, num: [382, 396, 86]}},
+      back:  {shirt: [990, 194, 182, 256], torso: [1081, 195, 448, 178], legs: [999, 968, 1166, 1197, 446, 683], print: {cx: 1081, name: 264, num: [1081, 372, 104], sponsor: 414}}}
   };
   const photoUrl = sport => `img/models/${sport}.jpg`;
   Object.keys(MASK).forEach(s => { new Image().src = photoUrl(s); });
-
-  function jerseyPattern(code, c, id, sport, fit, mask) {
-    const [cx, top, hem, w] = fit.torso;
-    if (code === 'sleeves') {
-      const edge = sport === 'basketball' ? 18 : 6, depth = sport === 'basketball' ? 130 : 175;
-      return r(cx - 200, top, 200 - w / 2 + edge, depth, c) + r(cx + w / 2 - edge, top, 200 - w / 2 + edge, depth, c);
-    }
-    const sx = w / 124, sy = (hem - top) / 208;
-    return `<g transform="translate(${cx - 150 * sx} ${top - 92 * sy}) scale(${sx} ${sy})">${pattern(code, c, id, sport)}</g>`;
-  }
 
   function shortsPattern(code, c, id, fit) {
     const [lt, lb, rt, rb, top, bottom] = fit.legs;
@@ -106,7 +85,7 @@ const Kit = (() => {
     const paint = (clip, body) => `<g clip-path="url(#${clip}${id})" style="mix-blend-mode:multiply">${body}</g>`;
     let o = `<defs><clipPath id="j${id}"><path d="${jd}"/></clipPath><clipPath id="s${id}"><path d="${sd}"/></clipPath>${defs(id, j.patternColor)}${defs(id + 's', sh.patternColor)}</defs>`;
     if (sh.on) o += paint('s', r(0, 0, 1456, 1088, sh.color) + shortsPattern(sh.pattern, sh.patternColor, id + 's', fit));
-    o += paint('j', r(0, 0, 1456, 1088, j.color) + jerseyPattern(j.pattern, j.patternColor, id, s, fit, jd));
+    o += paint('j', r(0, 0, 1456, 1088, j.color) + artwork(j.pattern, j.patternColor, id, s, back ? 'b' : 'f', ...fit.shirt));
     o += collar(cfg, back, fit);
     const ink = cfg.printColor, name = player?.name ?? '', num = player?.number ?? '';
     const [nx, ny, size] = pr.num ?? [0, 0, 0];
@@ -132,7 +111,7 @@ const Kit = (() => {
   function thumb(cfg, code) {
     const id = ++uid, body = JERSEY[cfg.sport].replace('NECK', '142'), j = cfg.jersey;
     return `<svg viewBox="40 80 220 236" aria-hidden="true"><defs><clipPath id="j${id}"><path d="${body}"/></clipPath>${defs(id, j.patternColor)}</defs>
-      <g clip-path="url(#j${id})">${r(30, 70, 240, 260, j.color)}${pattern(code, j.patternColor, id, cfg.sport)}</g>${p(body, 'none', `stroke="${EDGE}" stroke-width="3"`)}</svg>`;
+      <g clip-path="url(#j${id})">${r(30, 70, 240, 260, j.color)}${artwork(code, j.patternColor, id, cfg.sport, 'f', ...(cfg.sport === 'basketball' ? [86, 90, 128, 215] : [44, 92, 212, 204]))}</g>${p(body, 'none', `stroke="${EDGE}" stroke-width="3"`)}</svg>`;
   }
 
   return {scene, thumb};
