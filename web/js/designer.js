@@ -11,11 +11,13 @@
   const SIZES = ['XS','S','M','L','XL','XXL','3XL'];
 
   let cat, step = 1, view = 'both', side = 'front', shown = 0, open = 'pattern', done = null, message = null;
+  const WHITE = '#feffff', NAVY = '#03003d';
+  // Starts as a plain white kit with no pattern or collar chosen; pattern colours are preset so a pick shows at once.
   const cfg = {sport:'soccer',
-    jersey:{pattern:'stripes',color:'#00c1b5',patternColor:'#03003d',collar:'v',collarColor:'#03003d'},
-    shorts:{on:true,pattern:'stripe',color:'#03003d',patternColor:'#00c1b5'},
-    socks:{on:false,color:'#00c1b5'}, printColor:'#feffff', frontSponsor:'', backSponsor:''};
-  const players = ['10','','','','',''].map(number => ({name:'', number, size:'L'}));
+    jersey:{pattern:'',color:WHITE,patternColor:NAVY,collar:'',collarColor:WHITE},
+    shorts:{on:true,pattern:'',color:WHITE,patternColor:NAVY},
+    socks:{on:false,color:WHITE}, printColor:NAVY, frontSponsor:'', backSponsor:''};
+  const players = Array.from({length: 6}, () => ({name:'', number:'', size:'L'}));
   const customer = {customerName:'', phone:'', email:'', teamName:'', note:''};
 
   const get = path => path.split('.').reduce((o, k) => o[k], cfg);
@@ -36,10 +38,15 @@
     const c = collars();
     if (!c.length) { cfg.jersey.collar = null; cfg.jersey.collarColor = null; }
     else {
-      if (!c.some(x => x.code === cfg.jersey.collar)) cfg.jersey.collar = c[0].code;
-      cfg.jersey.collarColor ??= cfg.jersey.patternColor;
+      if (cfg.jersey.collar !== '' && !c.some(x => x.code === cfg.jersey.collar)) cfg.jersey.collar = '';
+      cfg.jersey.collarColor ??= WHITE;
     }
   }
+  // What the server stores: an untouched choice means solid fabric and a crew neck.
+  const design = () => {
+    const c = collars(), collar = cfg.jersey.collar === '' ? (c.find(x => x.code === 'crew') ?? c[0])?.code ?? null : cfg.jersey.collar;
+    return {...cfg, jersey:{...cfg.jersey, pattern: cfg.jersey.pattern || 'solid', collar}, shorts:{...cfg.shorts, pattern: cfg.shorts.pattern || 'solid'}};
+  };
 
   const swatches = path => `<div class="swatches">${cat.colors.map(c =>
     `<button type="button" data-set="${path}" data-val="${c.hex}" class="${get(path) === c.hex ? 'on' : ''}" style="background:${c.hex}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div>`;
@@ -83,12 +90,7 @@
 
   function preview() {
     const player = players[Math.min(shown, players.length - 1)];
-    const at = (v, x, k = 1, y = 6) => `<g transform="translate(${x} ${y}) scale(${k})">${Kit.figure(cfg, v, player)}</g>`;
-    let figs;
-    if (view === 'both') figs = at('front', 40, .98) + at('back', 386, .98);
-    else if (view === 'flip') figs = at(side, 210);
-    else figs = at('front', 45, 2.2, -520) + at('back', 15 + 345, 1.1, -40);
-    $('#stage').innerHTML = `<svg viewBox="0 0 720 600" role="img" aria-label="${t('both')}">${Kit.arena(cfg.sport)}${figs}</svg>`;
+    $('#stage').innerHTML = `<svg viewBox="0 0 720 600" role="img" aria-label="${t('both')}">${Kit.scene(cfg, view, side, player)}</svg>`;
     $$('.price').forEach(e => e.textContent = money(unit()));
   }
 
@@ -145,11 +147,11 @@
       else if (step < 3) { step++; if (step === 2) view = 'both'; }
       else {
         b.disabled = true;
-        const res = await post('/api/orders', {design:cfg, ...customer, players});
+        const res = await post('/api/orders', {design:design(), ...customer, players});
         if (res) done = res;
       }
     } else if (b.id === 'save') {
-      const res = await post('/api/designs', cfg);
+      const res = await post('/api/designs', design());
       if (res) {
         const link = `${location.origin}${location.pathname}?d=${res.id}`;
         history.replaceState(null, '', link);
