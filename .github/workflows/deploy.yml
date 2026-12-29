@@ -37,4 +37,6 @@ jobs:
         run: ssh "$HOST" "bash /opt/shared/setup.sh"
 
       - name: Check site is up
-        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://jerseysketch.com/
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://jerseysketch.com/
+          curl -fsS --retry 10 --retry-delay 5 --retry-all-errors -o /dev/null https://jerseysketch.com/api/catalog
