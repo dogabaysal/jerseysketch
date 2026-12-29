@@ -9,6 +9,7 @@
   const lang = () => T[document.documentElement.lang] ? document.documentElement.lang : 'en';
   const t = k => T[lang()][k];
   const SIZES = ['XS','S','M','L','XL','XXL','3XL'];
+  const SAMPLE_NUMBER = '99';
 
   let cat, step = 1, view = 'both', side = 'front', shown = 0, open = 'pattern', done = null, message = null;
   const WHITE = '#feffff', NAVY = '#03003d';
@@ -76,7 +77,7 @@
   function playersPanel() {
     return `<h2>${t('players')} (${players.length})</h2><div>${t('rules').replace('{min}', sport().minJerseys).replace('{price}', money(sport().namePrice))}</div><div class="roster">${players.map((p, i) =>
       `<input type="text" maxlength="16" data-player="${i}" data-field="name" value="${esc(p.name)}" placeholder="${t('pname')}" aria-label="${t('pname')}">
-       <input type="text" inputmode="numeric" maxlength="3" data-player="${i}" data-field="number" value="${esc(p.number)}" aria-label="${t('num')}">
+       <input type="text" inputmode="numeric" maxlength="3" data-player="${i}" data-field="number" value="${esc(p.number)}" placeholder="${SAMPLE_NUMBER}" aria-label="${t('num')}">
        <select data-player="${i}" data-field="size" aria-label="${t('size')}">${SIZES.map(s => `<option ${s === p.size ? 'selected' : ''}>${s}</option>`).join('')}</select>
        <button type="button" data-remove="${i}" aria-label="×" ${players.length <= sport().minJerseys ? 'disabled' : ''}>×</button>`).join('')}</div>
       <div class="opts"><button type="button" id="add" ${players.length >= 50 ? 'disabled' : ''}>${t('add')}</button></div><div id="sum">${summary()}</div>`;
@@ -89,7 +90,8 @@
   }
 
   function preview() {
-    const player = players[Math.min(shown, players.length - 1)];
+    const picked = players[Math.min(shown, players.length - 1)];
+    const player = {...picked, number: picked.number || SAMPLE_NUMBER};   // preview only, never saved
     $('#stage').innerHTML = `<svg viewBox="0 0 720 600" role="img" aria-label="${t('both')}">${Kit.scene(cfg, view, side, player)}</svg>`;
     $$('.price').forEach(e => e.textContent = money(unit()));
   }
